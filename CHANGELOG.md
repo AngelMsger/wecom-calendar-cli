@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-11-29
+
+- Pin agent-cli-kit v0.9.1. A standalone checkout can locate the shared CLI contract in the pinned module and the workspace rules in a sibling hub.
+
 ## [0.7.0] - 2026-11-10
 
 ### Changed
@@ -594,7 +598,8 @@ below was written for it and ships here for the first time.
   CI on Linux. Live end-to-end behavior against the real WeCom server is
   verified manually.
 
-[Unreleased]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.5.0...v0.5.1
