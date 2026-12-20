@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/json"
 	"errors"
+	"github.com/angelmsger/agent-cli-kit/credstore"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -16,7 +17,6 @@ import (
 	"github.com/angelmsger/wecom-calendar-cli/internal/auth"
 	"github.com/angelmsger/wecom-calendar-cli/internal/config"
 	cerrors "github.com/angelmsger/wecom-calendar-cli/pkg/errors"
-	"github.com/zalando/go-keyring"
 )
 
 // cleanCredentialEnv clears every variable the loader reads, so a developer's
@@ -36,7 +36,7 @@ func cleanCredentialEnv(t *testing.T) {
 // is replaced by go-keyring's in-memory mock, so no test reaches the OS keychain.
 func loginStateForTest(t *testing.T) (*appState, config.Config, auth.Credential) {
 	t.Helper()
-	keyring.MockInit()
+	credstore.MockInit()
 	cleanCredentialEnv(t)
 	dir := t.TempDir()
 	cfg := config.Config{BaseURL: "https://service.example.test/deploy", Auth: config.AuthConfig{Scheme: "basic", CredentialURL: "https://help.example.test/credentials"}}
@@ -348,7 +348,7 @@ func decodeJSON(t *testing.T, stdout string) map[string]any {
 // the environment, personal variables are ignored, nothing touches the
 // credential store, and an existing context changes only when asked to.
 func TestTeamSetupThroughTheCommandTree(t *testing.T) {
-	keyring.MockInit()
+	credstore.MockInit()
 	cleanCredentialEnv(t)
 	cfgDir := filepath.Join(t.TempDir(), "config")
 	t.Setenv("WECOM_CALENDAR_USERNAME", "injected@example.test")

@@ -20,7 +20,6 @@ import (
 	"github.com/angelmsger/wecom-calendar-cli/pkg/constants"
 	cerrors "github.com/angelmsger/wecom-calendar-cli/pkg/errors"
 	"github.com/spf13/cobra"
-	"github.com/zalando/go-keyring"
 )
 
 // The decision itself is agent-cli-kit/reuse's and tested there. These tests
@@ -60,7 +59,7 @@ func rejected() error {
 // in-memory mock, and the default services never reach it.
 func reuseFixture(t *testing.T, contexts ...config.NamedContext) (*appState, fakeStore, reuseServices) {
 	t.Helper()
-	keyring.MockInit()
+	credstore.MockInit()
 	cleanCredentialEnv(t)
 	dir := t.TempDir()
 	if len(contexts) == 0 {
@@ -578,8 +577,8 @@ func TestAuthReuseRetainsOperationalFailures(t *testing.T) {
 func TestAuthReuseKeepsInaccessibleStoreRecoveryOnTheHost(t *testing.T) {
 	s, _, services := reuseFixture(t)
 	before := readFile(t, s)
-	keyring.MockInitWithError(errors.New("keychain is locked"))
-	t.Cleanup(keyring.MockInit)
+	credstore.MockInitWithError(errors.New("keychain is locked"))
+	t.Cleanup(credstore.MockInit)
 	// The file fallback cannot be read either, whether or not this host has a
 	// keychain the store would try first.
 	if err := os.WriteFile(filepath.Join(s.cfgDir, credstore.CredentialsFileName), []byte("not a credential file"), 0o600); err != nil {
@@ -756,7 +755,7 @@ func TestAuthReuseUsesPersistedDefaultsWithoutEnvironmentIdentity(t *testing.T) 
 // password under the host key every context there shares.
 func reuseAgainstStub(t *testing.T, stub *calDAVStub, secret string, contexts ...config.NamedContext) (string, config.File) {
 	t.Helper()
-	keyring.MockInit()
+	credstore.MockInit()
 	cleanCredentialEnv(t)
 	dir := t.TempDir()
 	file := config.File{CurrentContext: contexts[0].Name, Contexts: contexts, Defaults: config.Defaults{Timeout: 5 * time.Second}}
@@ -995,7 +994,7 @@ func TestAuthReuseFollowsTheDefaultEndpoint(t *testing.T) {
 // reuse directly, names the selected context and resolves against the command
 // tree.
 func TestAuthReuseIsOfferedBeforeAcquiringAPassword(t *testing.T) {
-	keyring.MockInit()
+	credstore.MockInit()
 	cleanCredentialEnv(t)
 	dir := filepath.Join(t.TempDir(), "config")
 	personal := config.NamedContext{Name: "personal", BaseURL: constants.DefaultServerURL, Auth: config.AuthConfig{Scheme: "basic", Username: "member@example.test"}}
@@ -1074,8 +1073,8 @@ func TestAuthReuseIsOfferedBeforeAcquiringAPassword(t *testing.T) {
 	}
 	// Neither the keychain nor the file fallback can be read. With a scratch
 	// HOME macOS may skip its keychain, so the fallback is made unreadable too.
-	keyring.MockInitWithError(errors.New("keychain is locked"))
-	t.Cleanup(keyring.MockInit)
+	credstore.MockInitWithError(errors.New("keychain is locked"))
+	t.Cleanup(credstore.MockInit)
 	if err := os.WriteFile(filepath.Join(dir, credstore.CredentialsFileName), []byte("not a credential file"), 0o600); err != nil {
 		t.Fatal(err)
 	}

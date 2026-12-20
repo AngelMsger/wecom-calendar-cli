@@ -114,7 +114,7 @@ the WeCom email and the CalDAV password out of a preset. Cover a fresh config
 reload after login, conflict and idempotent setup, and the authentication,
 credential-save and config-write failures separately. Recovery text must never
 lead from an unreadable credential store to a new CalDAV password, because a
-new one invalidates the previous one. Use `keyring.MockInit()` or a fake
+new one invalidates the previous one. Use `credstore.MockInit()` or a fake
 keyring and an `httptest` stub; a test must not reach the OS keychain or a real
 server. The contract and its differences from the siblings are in the
 [technical design](docs/technical-design.md#team-service-presets-and-personal-login).
