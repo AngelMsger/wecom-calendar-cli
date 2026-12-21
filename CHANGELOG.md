@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-21
+
+### Fixed
+
+- Upgrade `agent-cli-kit` to `v0.10.1`. A headless session sharing a config
+  directory now reports incomplete replacement or logout for credentials
+  recorded in an unavailable keychain. Fresh headless accounts still use
+  the file fallback without launching D-Bus. Unix file replacement restores
+  mode `0600`. Secret Service providers can expose `login` without `ReadAlias`,
+  and malformed collection lists cause a storage error.
+
 ## [0.7.2] - 2026-12-20
 
 ### Fixed
@@ -604,7 +615,8 @@ below was written for it and ships here for the first time.
   CI on Linux. Live end-to-end behavior against the real WeCom server is
   verified manually.
 
-[Unreleased]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/AngelMsger/wecom-calendar-cli/compare/v0.6.0...v0.7.0

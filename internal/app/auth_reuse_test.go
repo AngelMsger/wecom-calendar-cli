@@ -781,6 +781,35 @@ func TestAuthReuseCommandVerifiesNativeStoredCredential(t *testing.T) {
 	dir, file := reuseAgainstStub(t, stub, "retained-secret",
 		config.NamedContext{Name: "personal", Auth: config.AuthConfig{Username: "member@example.test"}},
 		config.NamedContext{Name: "team"})
+	// Login can create empty keychain markers. Reuse must leave all files
+	// outside the config unchanged and must never persist the password.
+	credentialFiles := func() []string {
+		t.Helper()
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var names []string
+		for _, entry := range entries {
+			path := filepath.Join(dir, entry.Name())
+			raw, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if path == config.ConfigFilePath(dir) {
+				if strings.Contains(string(raw), "retained-secret") {
+					t.Fatal("password written to config")
+				}
+				continue
+			}
+			if len(raw) != 0 {
+				t.Fatalf("unexpected data outside config in %s", entry.Name())
+			}
+			names = append(names, entry.Name())
+		}
+		return names
+	}
+	before := credentialFiles()
 	// Reuse takes nothing from the environment, neither identity nor secret.
 	t.Setenv("WECOM_CALENDAR_USERNAME", "environment@example.test")
 	t.Setenv("WECOM_CALENDAR_PASSWORD", "environment-secret")
@@ -796,6 +825,9 @@ func TestAuthReuseCommandVerifiesNativeStoredCredential(t *testing.T) {
 		t.Fatal("the preview wrote the config")
 	}
 
+	if !reflect.DeepEqual(before, credentialFiles()) {
+		t.Fatal("preview changed credential files")
+	}
 	stdout, _, err = captureCLI(t, dir, "--use-context", "team", "auth", "reuse")
 	if err != nil {
 		t.Fatal(err)
@@ -817,12 +849,8 @@ func TestAuthReuseCommandVerifiesNativeStoredCredential(t *testing.T) {
 	if target.Auth.Username != "member@example.test" || after.CurrentContext != "personal" || !reflect.DeepEqual(after.Contexts[0], file.Contexts[0]) {
 		t.Fatalf("reuse touched more than the destination identity: %+v", after)
 	}
-	// Nothing but the config file changed: no secret was copied into a second
-	// store entry, a fallback file or the config.
-	entries, _ := os.ReadDir(dir)
-	raw, _ := os.ReadFile(config.ConfigFilePath(dir))
-	if len(entries) != 1 || strings.Contains(string(raw), "retained-secret") {
-		t.Fatalf("reuse wrote a secret somewhere: %v\n%s", entries, raw)
+	if !reflect.DeepEqual(before, credentialFiles()) {
+		t.Fatal("reuse changed credential files")
 	}
 	t.Setenv("WECOM_CALENDAR_USERNAME", "")
 	t.Setenv("WECOM_CALENDAR_PASSWORD", "")
